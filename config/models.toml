@@ -1,0 +1,10 @@
+# Whole-file replacement on an idle regular native sandbox, for this pair of aliases.
+[models.default]
+constrained_planner_schema = true
+parallel_tool_calls = false
+repair_json_arguments = true
+
+[models.planner]
+constrained_planner_schema = true
+parallel_tool_calls = false
+repair_json_arguments = true

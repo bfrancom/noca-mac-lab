@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.noca.controllers</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>-c</string>
+		<string>set -u
+exec &lt;/dev/null
+echo "Beginning controller startup at $(date)"
+for ((attempt=1; attempt&lt;=36; attempt++)); do
+    if /opt/homebrew/bin/limactl shell --workdir=/ noca-work -- env DISPLAY=:0 xdpyinfo &gt;/dev/null 2&gt;&amp;1; then
+        echo "Display ready. Checking NOCA controllers on noca-work (attempt $attempt)."
+        if "$HOME/.local/bin/noca" vm services start noca-work; then
+            echo "Controllers ready at $(date)"
+            exit 0
+        fi
+    fi
+    if (( attempt &lt; 36 )); then /bin/sleep 5; fi
+done
+echo "Startup failed after 36 attempts. Check noca-work, display :0, and NOCA service status." &gt;&amp;2
+exit 1
+</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>__HOME__</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>__HOME__</string>
+		<key>PATH</key>
+		<string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>__HOME__/Library/Logs/local.noca.controllers.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/local.noca.controllers.err.log</string>
+</dict>
+</plist>

@@ -1,0 +1,15 @@
+{
+  "cli": "0.0.2",
+  "controllers": "0.0.2",
+  "sandbox": "nemotron-3",
+  "target": "noca-work",
+  "hostname": "lima-noca-work",
+  "project": "~/Projects/noca-dev",
+  "mount": "/workspace",
+  "model": "nemotron-3.5-bolt:e4b-q8_0",
+  "provider": "local-ollama",
+  "routes": ["noca/general", "noca/planning"],
+  "router": "127.0.0.1:8090",
+  "ollama": "127.0.0.1:11434",
+  "ports": {"computer": 8000, "browser": 8001, "terminal": 8002}
+}
