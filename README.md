@@ -1,6 +1,6 @@
 # Local NOCA security lab
 
-Run a native NVIDIA Open Computer Agent sandbox against a dedicated Debian VM on an Apple Silicon Mac. Ollama serves both model roles locally. Only one project directory is intended to cross the Mac–target file boundary.
+Run a native NVIDIA Open Computer Agent sandbox against a dedicated Debian VM on an Apple Silicon Mac. Ollama serves both model roles locally. The reference Mac shares **all of `~/dev`** with the guest as writable `/workspace`. New installations start with a dedicated directory. See [workspace and panel](docs/workspace.md) to opt in.
 
 **Already set up?** Start with the two checks below. **New machine?** Read [setup](docs/setup.md). **Coding agent?** Read [AGENTS.md](AGENTS.md) before doing work.
 
@@ -22,12 +22,12 @@ flowchart TD
   R --> O["Ollama · loopback 11434"]
   A --> C["Debian VM · noca-work · HTTPS controllers"]
   C --> W["/workspace · writable"]
-  W <--> P["Mac · ~/Projects/noca-dev"]
+  W <--> P["Mac · ~/dev"]
 ```
 
-The agent runs in the sandbox. Commands run in the target VM. The Mac project directory retains its original name. The old VM named `noca-dev` is stopped and has no role in this setup. No Dockerfile is required for the target.
+The agent runs in the sandbox. Commands run in the target VM. A change in `/workspace/example` changes `~/dev/example` on this Mac. The old VM named `noca-dev` is stopped and has no role in this setup. No Dockerfile is required for the target.
 
-## Verified baseline · December 24, 2026
+## Reference lab · updated December 29, 2026
 
 | Component | Observed outcome |
 |---|---|
@@ -42,6 +42,8 @@ The agent runs in the sandbox. Commands run in the target VM. The Mac project di
 [Expected values](config/lab.json) feed diagnostics. Setup scripts and templates intentionally have fixed scope. Changing the JSON alone does not reconfigure the host.
 
 ## Start a task
+
+In the optional [tmux panel](docs/workspace.md), press your prefix then **Shift+Y**. Use **e** to review edits to one existing file, **r** to review tool requests, **a** to pre-approve one trusted task or **h** to inspect past results. Press **o** in a report to see the actual output.
 
 Use `noca tui` to review actions, or start a native task from the [runbook](docs/operations.md). The optional Fish function starts tasks with **all tools pre-approved**. Keep it for trusted, bounded work. A prompt cannot enforce filesystem or network isolation.
 

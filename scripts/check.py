@@ -27,7 +27,8 @@ def main():
     subprocess.run([sys.executable, "-m", "unittest", "-v"],
                    cwd=ROOT / "examples/denied_logins", check=True)
     for name in ("README.md", "AGENTS.md", "SECURITY.md", "docs/setup.md",
-                 "docs/login.md", "docs/verification.md", "docs/operations.md"):
+                 "docs/login.md", "docs/verification.md", "docs/operations.md",
+                 "docs/workspace.md"):
         p = ROOT / name
         for link in re.findall(r"\]\(([^)]+)\)", p.read_text()):
             if not link.startswith("https://"):
@@ -36,12 +37,24 @@ def main():
     expect = {"constrained_planner_schema": True, "parallel_tool_calls": False,
               "repair_json_arguments": True}
     require(roles == {"default": expect, "planner": expect}, "both compatibility roles")
-    for name, kind in [("terminal-plan", "planning"), ("terminal-workflow", "execution")]:
+    require(CONFIG["project"] == "~/dev" and CONFIG["mount"] == "/workspace"
+            and CONFIG["bootstrap_project"] == "~/Projects/noca-dev", "workspace paths")
+    for name, kind in [("plan-call", "planning"), ("terminal-plan", "planning"), ("terminal-workflow", "execution")]:
         src = (ROOT / "skills" / name / "SKILL.md").read_text()
         head, body = src.split("\n---\n", 1)
         require("name: " + name in head and "kind: " + kind in head, name)
         examples = [json.loads(line) for line in body.splitlines() if line.startswith("{")]
-        if kind == "planning":
+        if name == "plan-call":
+            plan, = examples
+            require(set(plan) == {"requirements", "steps"} and plan["requirements"] == ["User request"]
+                    and "propose_plan" in head and json.dumps(plan, separators=(",", ":")) in head,
+                    "complete planner arguments visible in catalog")
+            examples = plan["steps"]
+            step, = examples
+            require(step["profile"] == "terminal_use" and step["skills"] == ["terminal-workflow"]
+                    and step["dependencies"] == [] and step["reuse"] is False and step["description"],
+                    "terminal plan step")
+        elif kind == "planning":
             step, _ = json.JSONDecoder().raw_decode(head.split("Example step for propose_plan: ", 1)[1])
             examples.append(step)
         require(examples and examples[0]["id"] == "s1", name + " string id")
@@ -84,6 +97,8 @@ def main():
                           ("n127.", "n0.", "loopback")]:
         verdict = check(CONFIG, lambda *a: fake(*a).replace(old, new))
         require(verdict.get("failed") == key, "reject mismatch in " + key)
+    for fixture in ("panel", "edits", "workspace", "terminal_cwd"):
+        subprocess.run([sys.executable, "-I", f"tests/{fixture}.py"], cwd=ROOT, check=True)
     if shutil.which("fish"):
         subprocess.run(["fish", "-n", "scripts/noca-auto.fish"], cwd=ROOT, check=True)
         print("PASS Fish parser")

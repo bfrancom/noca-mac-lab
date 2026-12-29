@@ -41,7 +41,7 @@ Start stopped services with `noca router start` and `noca gateway start`. Check 
 
 ## 3. Prepare the target
 
-Review [security boundaries](../SECURITY.md) and `scripts/setup-noca-work.sh`. This script assumes a dedicated Debian 13 ARM64 target, passwordless guest sudo, one project share, `bridge100` with host gateway `192.168.64.1` and the `lima0` interface on that private subnet. It rejects other topologies. Confirm the IP is unused by other registered VMs. The host project path is `~/Projects/noca-dev`. Use an empty dedicated directory on a fresh install. Do not point it at your home folder.
+Review [security boundaries](../SECURITY.md) and `scripts/setup-noca-work.sh`. This script assumes a dedicated Debian 13 ARM64 target, passwordless guest sudo, one project share, `bridge100` with host gateway `192.168.64.1` and the `lima0` interface on that private subnet. It rejects other topologies. Confirm the IP is unused by other registered VMs. The bootstrap path is `~/Projects/noca-dev`. For a lab already migrated to `~/dev`, skip this installer. See [workspace and panel](workspace.md) for the separate opt-in migration after login setup. Use an empty dedicated directory on a fresh install. Do not point it at your home folder.
 
 Choose **one** mode. The no-argument mode also makes changes.
 
@@ -78,6 +78,7 @@ Upload only absent skills. An existing destination will be rejected. Compare it 
 ```sh
 noca sandbox skill upload nemotron-3 ./skills/terminal-workflow
 noca sandbox skill upload nemotron-3 ./skills/terminal-plan
+noca sandbox skill upload nemotron-3 ./skills/plan-call
 ```
 
-Start a new task for the updated catalog. See [NVIDIA's skill instructions](https://docs.nvidia.com/noca/docs/docs/artifacts-and-skills). Finish with the [smoke test](operations.md). Only then consider [login jobs](login.md).
+Start a new task for the updated catalog. The planning descriptions cover both the complete `propose_plan` call and the fields within each step. The executor uses `terminal-workflow`. See [NVIDIA's skill instructions](https://docs.nvidia.com/noca/docs/docs/artifacts-and-skills). Finish with the [smoke test](operations.md). Only then consider [login jobs](login.md).

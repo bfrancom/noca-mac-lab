@@ -24,3 +24,7 @@ launchctl print gui/(id -u)/$job
 6. Run the [checks](operations.md) now and again after a full Mac login. A guest restart has been observed. A full host login remains to be tested.
 
 For rollback during authorized maintenance, boot out only a job you installed using `launchctl bootout gui/(id -u)/$job`. Move its matching plist outside LaunchAgents, preserving it for review, and restore the previous service manager if appropriate. The controller job only starts services. Unloading it does not stop the VM or those services.
+
+## Optional terminal directory hook
+
+After the controller job works, follow [workspace and panel](workspace.md) to set the terminal controller directory after startup. The rendered template stays independent of this option. Replacing a patched plist loses its hook. Undo the hook before replacing the job and reinstall it afterward.
