@@ -50,9 +50,13 @@ noca-auto "Use the terminal to run hostname only and report the exact output."
 
 Ctrl-C stops local polling. To reconnect use `noca-auto --watch TASK_ID` with the actual ID. Inspect pending approvals or interruptions explicitly. For untrusted inputs keep manual review enabled.
 
+## Panel and working directory
+
+See [workspace and panel](workspace.md) for project selection, diff review, task history, approvals and login recovery. If the TUI shows `executing` but its log says `awaiting_feedback`, inspect the pending request before starting another task. On the reference CLI, `noca status` returned "not implemented". Use the individual checks above.
+
 ## Troubleshooting
 
-- **Planning validation.** New steps need unique string IDs like `s1`. Use `terminal_use` and a flat step. Never recycle an attempted ID for new work. Reuse requires a completed step with evidence.
+- **Planning validation.** New steps need unique string IDs like `s1`. Call `propose_plan` with both arrays as in [plan-call](../skills/plan-call/SKILL.md). Put `terminal_use` in the step profile. A bare step submitted as a tool call can produce `invalid_plan` before execution. Check `noca task events nemotron-3 --task-id TASK_ID` locally for the tool name. Never recycle an attempted ID for new work. Reuse requires a completed step with evidence.
 - **Termination.** Evidence is an array of current-step observation ID strings. Omit optional facts for simple tasks. An assessment instead uses objects with step_id and observation_id. Require status and reason for every requirement. If a later step lacks observations, it must gather its own evidence. Model validation and retry limits still apply.
 - **Ports open but computer unavailable.** Check `limactl shell --workdir=/ noca-work -- systemctl --user status noca-display.service --no-pager` and the user D-Bus socket. Confirm AT-SPI is installed and accessible before starting controllers. Zero desktop applications alone is acceptable. An authenticated readiness response must also report the semantic worker ready. Plain TCP success and an HTTP 401 cannot establish readiness.
 - **Registration incomplete.** A previous interrupted enrollment left working processes without the active stage record. Inspect the guest services directory and the registry separately. The known deployment recovered after verifying the actual running version and restoring matching metadata, then rerunning registration. Never invent stage files, expose bearer tokens, kill unrelated processes or keep retrying blindly.
